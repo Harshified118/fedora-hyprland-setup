@@ -127,3 +127,41 @@ hyprctl clients | grep -A5 "open-whispr"
   xwayland = { force_zero_scaling = true }
   ```
   Note: `force_zero_scaling` applies to **all** XWayland apps globally.
+
+## 5. Persistent Login & API Key Storage (Secret Service / Keyring)
+
+### Root Cause
+
+OpenWhispr encrypts your login token (`~/.config/open-whispr/auth-token.bin`) and API keys (`~/.config/open-whispr/secure-keys/*.enc`) with AES-256-GCM using a random master key stored via `@napi-rs/keyring`.
+
+If no persistent DBus Secret Service (`org.freedesktop.secrets`) is running on your session:
+
+1. `@napi-rs/keyring` silently falls back to `linux-keyutils-keyring-store` (the Linux kernel's **in-memory** keyring, visible in `/proc/keys` as `keyring:secrets-master-key@OpenWhispr`).
+2. Kernel keyrings live only in RAM and are wiped on every reboot.
+3. On the next boot, OpenWhispr generates a new master key, cannot decrypt the existing files on disk, and requires you to log in and re-enter your API key again.
+
+### Fix
+
+Install and enable Fedora's `oo7-daemon` (and `oo7-portal` for unlock prompts):
+
+```bash
+sudo dnf install oo7-daemon oo7-portal
+systemctl --user enable --now oo7-daemon.service
+```
+
+Verify `org.freedesktop.secrets` is active on DBus:
+
+```bash
+busctl --user list | grep org.freedesktop.secrets
+```
+
+If OpenWhispr was already running before enabling `oo7-daemon`, quit it completely (`pkill -f open-whispr`), relaunch it, and log in / add your API key once more so it is saved to `oo7-daemon` on disk.
+
+### Optional: Auto-Unlock on Boot (for `greetd` Auto-Login)
+
+If your display manager uses auto-login without passing your password to PAM, `oo7-daemon` starts with the `login` collection locked and `oo7-portal` will prompt once per boot. To unlock it automatically on boot without a prompt (requires `systemd >= 258`), encrypt your keyring password into systemd's user credstore:
+
+```bash
+mkdir -p ~/.config/credstore.encrypted
+systemd-ask-password -n | systemd-creds encrypt --user --name=oo7.keyring-encryption-password - ~/.config/credstore.encrypted/oo7.keyring-encryption-password
+```

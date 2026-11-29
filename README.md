@@ -66,8 +66,9 @@ See [`openwhispr/SETUP.md`](openwhispr/SETUP.md) for full details including the 
 | `gtk-update-icon-cache` | Icon cache refresh (part of `gtk3` / `gtk-update-icon-cache`) |
 | `update-desktop-database` | Launcher database refresh (part of `desktop-file-utils`) |
 | `xdg-utils` | URL scheme registration |
+| `oo7-daemon` + `oo7-portal` | Persistent DBus Secret Service (keeps OpenWhispr login & API keys across reboots) |
 
 Install them all at once:
 ```bash
-sudo dnf install fuse fuse-libs python3 gtk3 desktop-file-utils xdg-utils
+sudo dnf install fuse fuse-libs python3 gtk3 desktop-file-utils xdg-utils oo7-daemon oo7-portal
 ```
