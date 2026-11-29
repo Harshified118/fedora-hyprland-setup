@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=OpenWhispr
+Comment=A desktop dictation application using whisper.cpp for speech-to-text transcription
+Exec=__APPIMAGE_PATH__ --no-sandbox %U
+Icon=open-whispr
+Terminal=false
+Type=Application
+Categories=Utility;
+StartupWMClass=OpenWhispr
+MimeType=x-scheme-handler/openwhispr;
+X-AppImage-Version=1.12.2

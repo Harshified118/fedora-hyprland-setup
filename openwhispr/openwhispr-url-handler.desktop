@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=OpenWhispr
+Exec=__APPIMAGE_PATH__ %U
+Terminal=false
+NoDisplay=true
+MimeType=x-scheme-handler/openwhispr;
